@@ -16,6 +16,7 @@ let package = Package(
                 "binding.gyp",
                 "bindings",
                 "Cargo.toml",
+                "grammar",
                 "grammar.js",
                 "LICENSE-APACHE",
                 "LICENSE-MIT",

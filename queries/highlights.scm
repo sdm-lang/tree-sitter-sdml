@@ -110,6 +110,9 @@
 (inequation
  (inequality_relation) @operator)
 
+(equivalence
+ (equivalence_relation) @operator)
+
 (unary_boolean_sentence
  (logical_op_negation) @operator)
 
@@ -149,6 +152,7 @@
 
 (equation (term (identifier_reference) @variable))
 (inequation (term (identifier_reference) @variable))
+(equivalence (term (identifier_reference) @variable))
 
 (set_expression_sentence (term (identifier_reference) @variable))
 (arithmetic_expression_sentence (term (identifier_reference) @variable))

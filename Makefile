@@ -180,16 +180,16 @@ $(WASM_TARGET_DIR):
 
 build_grammar: $(SRC_DIR)/grammar.json $(SRC_DIR)/node-types.json $(PARSER_SRC_FILE) $(PARSER_HDR_FILE)
 
-$(SRC_DIR)/grammar.json: $(ROOT)/grammar.js
+$(SRC_DIR)/grammar.json: $(ROOT)/grammar.js $(wildcard $(ROOT)/grammar/*.js)
 	$(TS_CLI) $(TS_GENERATE)
 
-$(SRC_DIR)/node-types.json: $(ROOT)/grammar.js
+$(SRC_DIR)/node-types.json: $(ROOT)/grammar.js $(wildcard $(ROOT)/grammar/*.js)
 	$(TS_CLI) $(TS_GENERATE)
 
-$(PARSER_HDR_FILE): $(ROOT)/grammar.js
+$(PARSER_HDR_FILE): $(ROOT)/grammar.js $(wildcard $(ROOT)/grammar/*.js)
 	$(TS_CLI) $(TS_GENERATE)
 
-$(PARSER_SRC_FILE): $(ROOT)/grammar.js
+$(PARSER_SRC_FILE): $(ROOT)/grammar.js $(wildcard $(ROOT)/grammar/*.js)
 	$(TS_CLI) $(TS_GENERATE)
 
 test_grammar: clean_grammar $(SRC_DIR)/grammar.json

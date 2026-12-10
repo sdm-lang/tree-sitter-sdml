@@ -3239,6 +3239,10 @@
         {
           "type": "SYMBOL",
           "name": "inequation"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "equivalence"
         }
       ]
     },
@@ -3325,6 +3329,35 @@
           "content": {
             "type": "SYMBOL",
             "name": "inequality_relation"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "rhs",
+          "content": {
+            "type": "SYMBOL",
+            "name": "term"
+          }
+        }
+      ]
+    },
+    "equivalence": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "lhs",
+          "content": {
+            "type": "SYMBOL",
+            "name": "term"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "relation",
+          "content": {
+            "type": "SYMBOL",
+            "name": "equivalence_relation"
           }
         },
         {
@@ -3889,6 +3922,35 @@
         }
       ]
     },
+    "equivalence_relation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "op_equivalence"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "op_negative_equivalence"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "op_strict_equivalence"
+        }
+      ]
+    },
+    "op_equivalence": {
+      "type": "STRING",
+      "value": "≍"
+    },
+    "op_negative_equivalence": {
+      "type": "STRING",
+      "value": "≭"
+    },
+    "op_strict_equivalence": {
+      "type": "STRING",
+      "value": "≣"
+    },
     "op_inequality": {
       "type": "CHOICE",
       "members": [
@@ -3903,12 +3965,22 @@
       ]
     },
     "op_less_than": {
-      "type": "STRING",
-      "value": "<"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "<"
+        }
+      ]
     },
     "op_greater_than": {
-      "type": "STRING",
-      "value": ">"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": ">"
+        }
+      ]
     },
     "op_less_than_or_equal": {
       "type": "CHOICE",
@@ -4108,8 +4180,13 @@
       ]
     },
     "logical_quantifier_neg_existential": {
-      "type": "STRING",
-      "value": "∄"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "∄"
+        }
+      ]
     },
     "set_operator": {
       "type": "CHOICE",

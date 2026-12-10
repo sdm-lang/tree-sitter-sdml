@@ -1,0 +1,101 @@
+==============================
+Constraint, formal equivalence
+==============================
+
+module corpus_test_constraint is
+
+  structure Outer is
+
+    inner -> string is
+      assert equivalent is
+        inner ≍ other
+      end
+    end
+
+    inner_neg -> string is
+      assert not_equivalent is
+        inner ≭ other
+      end
+    end
+
+    inner_strict -> string is
+      assert strictly_equivalent is
+        inner ≣ other
+      end
+    end
+
+  end
+
+end
+
+---
+
+(module
+  (identifier)
+  (module_body
+    (structure_def
+      (identifier)
+      (structure_body
+        (member
+          (member_def
+            (identifier)
+            (type_reference
+              (builtin_types))
+            (annotation_only_body
+              (annotation
+                (constraint
+                  (identifier)
+                  (formal_constraint
+                    (constraint_sentence
+                      (simple_sentence
+                        (equivalence
+                          (term
+                            (identifier_reference
+                              (identifier)))
+                          (equivalence_relation
+                            (op_equivalence))
+                          (term
+                            (identifier_reference
+                              (identifier))))))))))))
+        (member
+          (member_def
+            (identifier)
+            (type_reference
+              (builtin_types))
+            (annotation_only_body
+              (annotation
+                (constraint
+                  (identifier)
+                  (formal_constraint
+                    (constraint_sentence
+                      (simple_sentence
+                        (equivalence
+                          (term
+                            (identifier_reference
+                              (identifier)))
+                          (equivalence_relation
+                            (op_negative_equivalence))
+                          (term
+                            (identifier_reference
+                              (identifier))))))))))))
+        (member
+          (member_def
+            (identifier)
+            (type_reference
+              (builtin_types))
+            (annotation_only_body
+              (annotation
+                (constraint
+                  (identifier)
+                  (formal_constraint
+                    (constraint_sentence
+                      (simple_sentence
+                        (equivalence
+                          (term
+                            (identifier_reference
+                              (identifier)))
+                          (equivalence_relation
+                            (op_strict_equivalence))
+                          (term
+                            (identifier_reference
+                              (identifier))))))))))))))))

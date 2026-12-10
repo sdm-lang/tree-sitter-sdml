@@ -24,7 +24,8 @@ const {
     OP_SET_DISUNION_ALT, OP_SET_INTERSECTION_ALT, OP_SET_MEMBERSHIP_ALT,
     OP_SET_NOT_MEMBERSHIP_ALT, OP_SET_PRODUCT_ALT, OP_SET_SUBSETEQ_ALT, OP_SET_SUBSET_ALT,
     OP_SET_SUPSETEQ_ALT, OP_SET_SUPSET_ALT, OP_SET_UNION_ALT, OP_UNIVERSAL_ALT, P_ANNOTATE_PRE,
-    P_QSENTENCE_SEP, P_SEQ_BUILD_END, P_SEQ_BUILD_SEP, P_SEQ_BUILD_START
+    P_QSENTENCE_SEP, P_SEQ_BUILD_END, P_SEQ_BUILD_SEP, P_SEQ_BUILD_START, OP_EQUIVALENCE,
+    OP_NEG_EQUIVALENCE, OP_STRICT_EQUIVALENCE
 } = require('./constants');
 const {
     expression, is_block, kw_rule, optional_field, parameters, sequence_of_many
@@ -88,6 +89,7 @@ module.exports = {
         $.atomic_sentence,
         $.equation,
         $.inequation,
+        $.equivalence,
     ),
 
     atomic_sentence: $ => seq(
@@ -109,6 +111,12 @@ module.exports = {
     inequation: $ => seq(
         field(F_LHS, $.term),
         field(F_RELATION, $.inequality_relation),
+        field(F_RHS, $.term),
+    ),
+
+    equivalence: $ => seq(
+        field(F_LHS, $.term),
+        field(F_RELATION, $.equivalence_relation),
         field(F_RHS, $.term),
     ),
 
@@ -280,14 +288,32 @@ module.exports = {
         $.op_greater_than_or_equal
     ),
 
+    equivalence_relation: $ => choice(
+        $.op_equivalence,
+        $.op_negative_equivalence,
+        $.op_strict_equivalence,
+    ),
+
+    op_equivalence: $ => OP_EQUIVALENCE,
+
+    op_negative_equivalence: $ => OP_NEG_EQUIVALENCE,
+
+    op_strict_equivalence: $ => OP_STRICT_EQUIVALENCE,
+
     op_inequality: $ => choice(
         OP_INEQUAL_NE,
         OP_INEQUAL_NE_ALT
     ),
 
-    op_less_than: $ => OP_INEQUAL_LT,
+    op_less_than: $ => choice(
+        // note the choice is redundant BUT consistent with similar nodes.
+        OP_INEQUAL_LT
+    ),
 
-    op_greater_than: $ => OP_INEQUAL_GT,
+    op_greater_than: $ => choice(
+        // note the choice is redundant BUT consistent with similar nodes.
+        OP_INEQUAL_GT
+    ),
 
     op_less_than_or_equal: $ => choice(
         OP_INEQUAL_LTEQ,
@@ -361,7 +387,10 @@ module.exports = {
         OP_EXISTENTIAL_1_ALT
     ),
 
-    logical_quantifier_neg_existential: $ => OP_NEG_EXISTENTIAL_ALT,
+    logical_quantifier_neg_existential: $ => choice(
+        // note the choice is redundant BUT consistent with similar nodes.
+        OP_NEG_EXISTENTIAL_ALT
+    ),
 
     set_operator: $ => choice(
         $.set_op_union,

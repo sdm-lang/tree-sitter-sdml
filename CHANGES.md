@@ -5,6 +5,12 @@
 * Feature:
   * Add set operators `difference` and `disunion` to the grammar
     rule `set_operator`.
+  * Added a new formal-constraint sentence form, `equivalence` (`term equivalence_relation
+    term`), alongside the existing `equation` and `inequation`. The new `equivalence_relation`
+    rule has three members: `op_equivalence` (`≍`), `op_negative_equivalence` (`≭`), and
+    `op_strict_equivalence` (`≣`). Added highlighting for the new sentence form in
+    `queries/highlights.scm`, mirroring the existing `equation`/`inequation` entries, and a
+    corpus test covering all three operators.
   * The grammar rule `metric_event_binding` now allows a list of event
     identifier references.
   * Added step in the make file to create a `grammar.rs` file in the
@@ -66,6 +72,19 @@
       clauses and behavior's type-class restriction arguments.
     * `grammar/structure_definitions.js` was further split into `structure_module.js`,
       `structure_definitions.js`, and `structure_members.js` to stay under 600 lines.
+  * Fixed the `Makefile`'s `build_grammar` targets (`src/grammar.json`, `src/node-types.json`,
+    the generated parser header and source) to also depend on `$(wildcard $(ROOT)/grammar/*.js)`,
+    not just `$(ROOT)/grammar.js`. After the source split above, editing a file under `grammar/`
+    without touching `grammar.js` itself used to leave `make` thinking nothing had changed.
+    Caught by a Copilot PR review comment.
+  * Reinstated the single-element `choice(...)` wrapping in `logical_quantifier_neg_existential`
+    (previously collapsed in an earlier clean-up pass above) and applied the same wrapping to
+    `op_less_than` and `op_greater_than`. All three are intentionally redundant -- each is a
+    `choice` of exactly one token -- but each sits alongside sibling rules in the same choice
+    group (`logical_quantifier`, `inequality_relation`) that do have multiple alternatives, so
+    keeping every member of the group shaped the same way makes the operator rules more
+    predictable to read and to extend. `tree-sitter generate` reports the expected "unnecessary
+    choice" warning for these three rules; that's accepted as the cost of the consistency.
   * Removed comment cruft from `build.rs`.
 
 ### New Import grammar

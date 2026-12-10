@@ -119,6 +119,12 @@ pub const NODE_ENUM_DEF: &str = "enum_def";
 /// This constant holds the string name of the grammar node `equation`.
 pub const NODE_EQUATION: &str = "equation";
 
+/// This constant holds the string name of the grammar node `equivalence`.
+pub const NODE_EQUIVALENCE: &str = "equivalence";
+
+/// This constant holds the string name of the grammar node `equivalence_relation`.
+pub const NODE_EQUIVALENCE_RELATION: &str = "equivalence_relation";
+
 /// This constant holds the string name of the grammar node `event_body`.
 pub const NODE_EVENT_BODY: &str = "event_body";
 
@@ -283,6 +289,9 @@ pub const NODE_MODULE_VERSION: &str = "module_version";
 
 /// This constant holds the string name of the grammar node `op_equality`.
 pub const NODE_OP_EQUALITY: &str = "op_equality";
+
+/// This constant holds the string name of the grammar node `op_greater_than`.
+pub const NODE_OP_GREATER_THAN: &str = "op_greater_than";
 
 /// This constant holds the string name of the grammar node `op_greater_than_or_equal`.
 pub const NODE_OP_GREATER_THAN_OR_EQUAL: &str = "op_greater_than_or_equal";
@@ -503,8 +512,14 @@ pub const NODE_LANGUAGE_TAG: &str = "language_tag";
 /// This constant holds the string name of the grammar node `math_op_subtract`.
 pub const NODE_MATH_OP_SUBTRACT: &str = "math_op_subtract";
 
-/// This constant holds the string name of the grammar node `op_greater_than`.
-pub const NODE_OP_GREATER_THAN: &str = "op_greater_than";
+/// This constant holds the string name of the grammar node `op_equivalence`.
+pub const NODE_OP_EQUIVALENCE: &str = "op_equivalence";
+
+/// This constant holds the string name of the grammar node `op_negative_equivalence`.
+pub const NODE_OP_NEGATIVE_EQUIVALENCE: &str = "op_negative_equivalence";
+
+/// This constant holds the string name of the grammar node `op_strict_equivalence`.
+pub const NODE_OP_STRICT_EQUIVALENCE: &str = "op_strict_equivalence";
 
 /// This constant holds the string name of the grammar node `opaque`.
 pub const NODE_OPAQUE: &str = "opaque";

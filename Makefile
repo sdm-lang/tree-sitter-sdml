@@ -280,6 +280,12 @@ CARGO_FLAGS :=
 RUST_BUILD_FILE := $(RUST_SRC_DIR)/build.rs
 RUST_GRAMMAR_FILE := $(RUST_SRC_DIR)/grammar.rs
 
+# Note, the bash script `ts-constgen` is only **required** when preparing a
+# release build. It updates `grammar.rs` with constants derived from the
+# tree-sitter generated `grammar.json` file.
+#
+# The script is found on GitHub at johnstonskj/ts-constgen.
+
 $(RUST_GRAMMAR_FILE): $(SRC_DIR)/node-types.json
 	$(info -> generating grammar file for Rust binding in $(BINDING_RUST))
 	@(ts-constgen)

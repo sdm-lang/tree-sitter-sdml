@@ -17,8 +17,8 @@
 
 use tree_sitter_language::LanguageFn;
 
-extern "C" {
-    fn tree_sitter_sdml() -> *const ();
+unsafe extern "C" {
+    unsafe fn tree_sitter_sdml() -> *const ();
 }
 
 /// The tree-sitter [`LanguageFn`][LanguageFn] for this grammar.

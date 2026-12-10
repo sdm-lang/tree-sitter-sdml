@@ -183,6 +183,10 @@ Cargo.lock
 # Generated for the playground
 /tree-sitter-*.wasm
 
+### Visual Studio Code ###
+
+/.vscode/
+
 ### Node ###
 
 node_modules

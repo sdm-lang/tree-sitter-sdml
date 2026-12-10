@@ -1671,11 +1671,6 @@
     "fields": {}
   },
   {
-    "type": "logical_quantifier_neg_existential",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "logical_quantifier_universal",
     "named": true,
     "fields": {}
@@ -3710,11 +3705,11 @@
   },
   {
     "type": "decimal",
-    "named": false
+    "named": true
   },
   {
     "type": "decimal",
-    "named": true
+    "named": false
   },
   {
     "type": "def",
@@ -3858,11 +3853,11 @@
   },
   {
     "type": "integer",
-    "named": false
+    "named": true
   },
   {
     "type": "integer",
-    "named": true
+    "named": false
   },
   {
     "type": "intersects",
@@ -3891,6 +3886,10 @@
   {
     "type": "length",
     "named": false
+  },
+  {
+    "type": "logical_quantifier_neg_existential",
+    "named": true
   },
   {
     "type": "long",
@@ -4018,11 +4017,11 @@
   },
   {
     "type": "rational",
-    "named": false
+    "named": true
   },
   {
     "type": "rational",
-    "named": true
+    "named": false
   },
   {
     "type": "rdf",
@@ -4214,10 +4213,6 @@
   },
   {
     "type": "∃!",
-    "named": false
-  },
-  {
-    "type": "∄",
     "named": false
   },
   {

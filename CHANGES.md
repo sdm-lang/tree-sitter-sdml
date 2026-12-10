@@ -23,6 +23,49 @@
 * Clean-up:
   * Removed unused consts; mostly `ALT2`, etc.
   * Re-organized the order of value rules for readability.
+  * Follow-up dead/redundant code pass found during a full grammar review:
+    * Removed the leftover `$._rdf_types` and `$._rename_import` entries from
+      the `inline` rule list; both rules were renamed to visible rules
+      (`rdf_types`, `single_import`) in an earlier clean-up but the `inline`
+      declaration was never updated, which made `tree-sitter generate` emit
+      a warning on every build.
+    * Removed unused helper functions `join`, `sep1_immediate`,
+      `sep1_immediate_absolute`, `kw_optional_field`, and `kw_optional_rule`
+      (none were called anywhere in the grammar).
+    * Removed unused consts `P_LANGTAG_PRE`, `P_EXPR_END`, `P_EXPR_START`,
+      `OP_RANGE_ALT`, `F_ENTITY`, `F_ENVIRONMENT`, `F_MIXIN`.
+    * `builtin_types` no longer hand-duplicates the `RW_BUILTIN_TYPES` word
+      list; it now reuses the same array so the rule and the
+      `reserved('builtin_types', ...)` word-set can't drift apart.
+    * Collapsed the single-element `choice(...)` in
+      `logical_quantifier_neg_existential` (also flagged by
+      `tree-sitter generate`). Verified with a before/after parse of a
+      quantified sentence using `∄` that the resulting tree is byte-for-byte
+      identical.
+    * `tree-sitter generate` now runs with zero warnings; all 154 corpus
+      tests plus highlight/tag assertions still pass unchanged.
+  * Split `grammar.js` into source modules under `grammar/` that mirror SDML's conceptual
+    sub-languages (`structure`, `constraints`, `behavior`, `metrics`) plus a shared `common`
+    module, `constants.js`, and `helpers.js`. This is still a single tree-sitter grammar (one
+    `grammar()` call) -- the split is source-only and changes nothing about the compiled
+    grammar, node/field names, or any query. Verified by diffing `tree-sitter parse` output
+    for every file in `examples/`, `test/highlight/`, and `test/tags/` against the pre-split
+    grammar (byte-for-byte identical) and by a clean `tree-sitter test` run (154/154 + all
+    highlight/tag assertions).
+    * `dimension_def` (and `dimension_body`/`dimension_parent`) moved from
+      `grammar/structure_definitions.js` to `grammar/metrics.js` -- dimensions are the
+      breakdown axes metrics get aggregated over, so they read better living together.
+      `dimension_body` still references `source_entity`, which stays in
+      `structure_definitions.js` since `event_body` needs it too.
+    * `type_class_def` (and its body/type-parameter rules) moved from
+      `grammar/structure_definitions.js` to `grammar/behavior.js` -- a type class is
+      fundamentally a bundle of method signatures. It still references
+      `from_definition_clause`, which stays in `structure_definitions.js` since every
+      definition kind shares it.
+    * `wildcard` moved to `grammar/common.js` since it's used by both structure's mixin
+      clauses and behavior's type-class restriction arguments.
+    * `grammar/structure_definitions.js` was further split into `structure_module.js`,
+      `structure_definitions.js`, and `structure_members.js` to stay under 600 lines.
   * Removed comment cruft from `build.rs`.
 
 ### New Import grammar

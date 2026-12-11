@@ -411,16 +411,3 @@ $(BINDING_WASM): $(PARSER_LIB) $(SRC_DIR)/grammar.json |$(WASM_TARGET_DIR)
 clean_wasm:
 	$(info -> removing WASM binding files)
 	@(rm -f $(WASM_TARGET_DIR))
-
-# ----------------------------------------------------------------------------
-# Release & Versioning
-# ----------------------------------------------------------------------------
-
-#UPDATE_VERSION := $(shell $(SEDCMD) -En 's/(^version[[:space:]]*=[[:space:]]*)("[^"]+")/\1"0.4.21"/' Cargo.toml)
-
-# CHANGES.md
-# Cargo.toml
-# grammar.js
-# package.json
-# pyproject.toml
-# tree-sitter.json

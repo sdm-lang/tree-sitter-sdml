@@ -19,7 +19,7 @@ license-files = ["LICENSE-APACHE", "LICENSE-MIT"]
 readme = "README.md"
 
 [project.urls]
-Homepage = "https://github.com/tree-sitter/tree-sitter-sdml"
+Homepage = "https://github.com/sdm-lang/tree-sitter-sdml"
 
 [project.optional-dependencies]
 core = ["tree-sitter~=0.24"]

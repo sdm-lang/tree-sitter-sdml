@@ -2,8 +2,9 @@
 
 ![SDML Logo Text](https://raw.githubusercontent.com/sdm-lang/.github/main/profile/horizontal-text.svg)
 
-A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for the Simple Domain Modeling Language (SDML). For more
-information on the language, see the [documentation](https://sdml.io/).
+A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for the
+Simple Domain Modeling Language (SDML). For more information on the language,
+see the [documentation](https://sdml.io/).
 
 ## Example
 
@@ -62,22 +63,23 @@ The following bindings are built and released along with any version upgrade of
 the source version. The tree-sitter tool also generates bindings for C, Go, and
 Swift that are not built and released to any repository.
 
-[Node](https://www.npmjs.com/package/tree-sitter-sdml) bindings are published to npmjs and can be installed using the
-npm command directly, or by making it a project dependency.
+[Node](https://www.npmjs.com/package/tree-sitter-sdml) bindings are published to
+npmjs and can be installed using the npm command directly, or by making it a
+project dependency.
 
 ```sh
 〉npm install -g tree_sitter_sdml
 ```
 
-[Python](https://pypi.org/project/tree-sitter-sdml/) bindings are published to PyPI and can be installed using any
-standard tool, such as `pip`.
+[Python](https://pypi.org/project/tree-sitter-sdml/) bindings are published to
+PyPI and can be installed using any standard tool, such as `pip`.
 
 ```sh
 〉pip3 install tree_sitter_sdml
 ```
 
-[Rust](https://crates.io/crates/tree-sitter-sdml) bindings are published to crates.io and can be installed via cargo in
-the usual manner.
+[Rust](https://crates.io/crates/tree-sitter-sdml) bindings are published to
+crates.io and can be installed via cargo in the usual manner.
 
 ```sh
 〉cargo install tree_sitter_sdml
@@ -106,7 +108,8 @@ licenses:
 > limitations under the License.
 > ```
 
-See the enclosed file [LICENSE-Apache](https://github.com/sdm-lang/tree-sitter-sdml/blob/main/LICENSE-APACHE).
+See the enclosed file
+[LICENSE-Apache](https://github.com/sdm-lang/tree-sitter-sdml/blob/main/LICENSE-APACHE).
 
 ### MIT
 
@@ -131,7 +134,8 @@ See the enclosed file [LICENSE-Apache](https://github.com/sdm-lang/tree-sitter-s
 > SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 > ```
 
-See the enclosed file [LICENSE-MIT](https://github.com/sdm-lang/tree-sitter-sdml/blob/main/LICENSE-MIT).
+See the enclosed file
+[LICENSE-MIT](https://github.com/sdm-lang/tree-sitter-sdml/blob/main/LICENSE-MIT).
 
 ### Contributions
 

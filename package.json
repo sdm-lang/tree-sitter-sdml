@@ -27,7 +27,7 @@
   "license": "Apache-2.0 OR MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/johnstonskj/tree-sitter-smdl"
+    "url": "https://github.com/sdm-lang/tree-sitter-smdl"
   },
   "dependencies": {
     "node-addon-api": "^8.5.0",

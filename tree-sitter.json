@@ -27,7 +27,7 @@
   "metadata": {
     "version": "0.4.14",
     "license": "MIT OR Apache-2.0",
-    "description": "Tree-Sitter grammar for Simple Domain Modeling Language",
+    "description": "Tree-Sitter grammar for the Simple Domain Modeling Language (SDML)",
     "authors": [
       {
         "name": "Simon Johnston",
@@ -35,7 +35,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/johnstonskj/tree-sitter-smdl"
+      "repository": "https://github.com/sdm-lang/tree-sitter-smdl"
     }
   },
   "bindings": {

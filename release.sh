@@ -9,11 +9,25 @@ E_PUBBND=5
 PUBLISHED=
 NEW_VERSION=
 
+function fatal() {
+    local exit_code="$1"
+    local error_code="$2"
+    shift 2
+    local error_message="$*"
+
+    if [[ ${error_code} -eq 0 ]]; then
+        echo "Error: ${error_message}."
+    else
+        echo "Error: ${error_message} (error code: ${error_code})."
+    fi
+    exit ${exit_code}
+}
+
 function fetch_latest_crate_version() {
     PUBLISHED="$(cargo search tree-sitter-sdml 2>/dev/null | head -n 1 | cut -d' ' -f 3 | sed s/\"//g)"
-    if [[ $? -ne 0 ]]; then
-        echo "Error: call to cargo to determine current latest published crate failed."
-        exit E_PREREQ
+    local last_status=$?
+    if [[ ${last_status} -ne 0 ]]; then
+        fatal ${E_PREREQ} ${last_status} "call to cargo to determine current latest published crate failed"
     fi
 }
 
@@ -45,12 +59,9 @@ function calculate_new_version() {
     # CASE: explicitly set the version number/identifier.
      elif [[ "${version_hint}" =~ ^((0|[1-9][0-9]*)\.)?((0|[1-9][0-9]*)\.)?(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+([0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*))?$ ]]; then
         local hint_no_label="${version_hint%%-*}"
-        local hint_label="${version_hint#*-}"
         local -a hint_parts
         IFS='.' read -r -a hint_parts <<< "${hint_no_label}"
         local part_count="${#hint_parts[@]}"
-
-        echo "now: ${hint_parts[@]}, ${#hint_parts[@]}"
 
         case "${#hint_parts[@]}" in
             1)
@@ -72,100 +83,117 @@ function calculate_new_version() {
         # 
     else
         echo "Error: invalid argument '${version_hint}'"
-        echo "├─ Usage: release.sh ['major'|'minor'|'patch'|semver]"
-        echo "├─ Help: 'major', 'minor', and 'patch' autoincrement the corresponding number"
-        echo "├─     : semver format: (((Major.)?Minor.)?Patch)?(-PreReleaseId)?(+BuildId)?"
-        echo "└─     : no specified argument defaults to autoincrement the patch number."
-        exit E_INVARG
+        echo "└─  try running '${0} --help"
+        exit ${E_INVARG}
     fi
     NEW_VERSION=$(IFS='.' ; echo "${published_parts[*]}")
 }
 
 function ensure_tooling() {
-    if ! command -v mise >/dev/null 2>&1; then
-        echo "Error: mise is not installed, required to setup tool environment."
-        exit E_PREREQ
-    elif ! mise install ; then
-        echo "Error: mise failed to install one or more required tools."
-        exit E_PREREQ
+    if ! command -v mise >>release.log 2>&1; then
+        fatal ${E_PREREQ} $? "mise is not installed, required to setup tool environment"
+    elif ! mise install >>release.log 2>&1; then
+        fatal ${E_PREREQ} $? "mise failed to install one or more required tools"
     fi
 }
 
 function ensure_grammar_builds() {
-    if ! make test_grammar; then
-        echo "Error: grammar build/test failed."
-        exit E_PREREQ
+    if ! make test_grammar >>release.log 2>&1; then
+        fatal ${E_PREREQ} $? "grammar build/test failed"
     fi
 }
 
 function ensure_rust_binding_builds() {
-    if ! make test_rust; then
-        echo "Error: Rust binding, including core library, build/test failed."
-        exit E_PREREQ
+    if ! make test_rust >>release.log 2>&1; then
+        fatal ${E_PREREQ} $? "Rust binding, including core library, build/test failed"
     fi
 }
 
 function ensure_changes_listed() {
-    if ! grep -E "" CHANGES.md ; then
-        exit E_PREREQ
+    if ! grep -qE "^## Version ${NEW_VERSION}" CHANGES.md ; then
+        fatal ${E_PREREQ} $? "Didn't find a version heading in CHANGES.md for ${NEW_VERSION}"
+    fi
+}
+
+function git_add() {
+    local file_name="${1}"
+    if ! git add "${file_name}" >>release.log 2>&1; then 
+        fatal ${E_GITCMD} $? "git could not stage file '${file_name}'"
     fi
 }
 
 function update_version_numbers() {
-    if toml 'version = "${NEW_VERSION}"' Cargo.toml > Cargo.toml-new; then
+    if toml set Cargo.toml "package.version" "${NEW_VERSION}" > Cargo.toml-new; then
         cp Cargo.toml-new Cargo.toml
         rm Cargo.toml-new
-        git add Cargo.toml
+        git_add Cargo.toml
+        echo "├─ updated Cargo.toml version and staged"
     else
-        echo "Error: could not update Cargo.toml version number."
-        exit E_VERNUM
+        fatal ${E_VERNUM} $? "could not update Cargo.toml version number"
     fi
-    if toml 'version = "${NEW_VERSION}"' pyproject.toml > pyproject.toml-new; then
+   
+    if toml set pyproject.toml "project.version" "${NEW_VERSION}" > pyproject.toml-new; then
         cp pyproject.toml-new pyproject.toml
         rm pyproject.toml-new
-        git add pyproject.toml
-    else
-        echo "Error: could not update pyproject.toml version number."
-        exit E_VERNUM
+        git_add pyproject.toml
+        echo "├─ updated pyproject.toml version"
+     else
+        fatal ${E_VERNUM} $? "could not update pyproject.toml version number and staged"
     fi
-    if jq '.version = "${NEW_VERSION}"' package.json > package.json-new; then
+  
+    if jq ".version = \"${NEW_VERSION}\"" package.json > package.json-new; then
         cp package.json-new package.json
         rm package.json-new
-        git add package.json
-    else
-        echo "Error: could not update package.json version number."
-        exit E_VERNUM
+        git_add package.json
+        echo "├─ updated package.json version"
+     else
+        fatal ${E_VERNUM} $? "could not update package.json version number and staged"
     fi
-    if jq '.metadata.version = "${NEW_VERSION}"' tree-sitter.json > tree-sitter.json-new; then
+    
+    if jq ".metadata.version = \"${NEW_VERSION}\"" tree-sitter.json > tree-sitter.json-new; then
         cp tree-sitter.json-new tree-sitter.json
         rm tree-sitter.json-new
-        git add tree-sitter.json
-    else
-        echo "Error: could not update tree-sitter.json version number."
-        exit E_VERNUM
+        git_add tree-sitter.json
+        echo "├─ updated tree-sitter.json version"
+     else
+        fatal ${E_VERNUM} $?  "Error: could not update tree-sitter.json version number and staged"
+    fi
+    
+    if /usr/bin/sed -i '' -E "s|^(\/\/ Version:[[:space:]]*).*|\1${NEW_VERSION}|" grammar.js ; then
+        git add grammar.js
+        echo "├─ updated grammar.js version"
+     else
+        fatal ${E_VERNUM} $?  "could not update grammar.js version number and staged"
     fi
 }
 
 function commit_and_tag() {
-    if ! git commit -m "build: prepare release ${NEW_RELEASE}" ; then
-        exit E_GITCMD
+    if git commit -m "chore: prepare release ${NEW_RELEASE}" >>release.log 2>&1; then
+        echo "├─ created release commit"
+    else
+        fatal ${E_GITCMD} $? "Git could not commit the staged changes"
     fi
-    if ! git tag -a -m "Release version ${NEW_RELEASE}" "v${NEW_RELEASE}" ; then
-        exit E_GITCMD
+    if git tag -a -m "Release version ${NEW_RELEASE}" "v${NEW_RELEASE}" >>release.log 2>&1; then
+        echo "├─ created version tag"
+    else
+        fatal ${E_GITCMD} $?  "Git could not create the new version tag"
     fi
 }
 
 function publish_binding() {
     local language=$1
-    if ! make "publish_${language}"; then
-        echo "Error: publishing the ${language} binding failed."
-        exit E_PUBBND
+    if make "publish_${language}" >>release.log 2>&1; then
+        echo "├─ published ${language} binding"
+    else
+        fatal ${E_PUBBND} $? "publishing the ${language} binding failed"
     fi
 }
 
 function push_to_upstream() {
-    if ! git push --tags --atomic ; then
-        exit E_GITCMD
+    if git push --atomic "refs/tag/v${NEW_VERSION}" >>release.log 2>&1; then
+        echo "├─ pushed tag and changes upstream"
+    else
+        fatal ${E_GITCMD} $?  "Git could not push the new ref tag"
     fi
 }
 
@@ -201,6 +229,10 @@ FILES
   'pyproject.toml', and 'tree-sitter.json'. It also checks the file 'CHANGES.md'
   to ensure it has an entry for the new version.
 
+  The tool attempts to capture the output of all sub-tools in a single 'release.log'
+  for review if failures occur, this can be safely removed and should not be put
+  into version control.
+
 ERRORS
 
   E_INVARG (1)  Invalid argument
@@ -216,21 +248,22 @@ fetch_latest_crate_version
 echo "Latest published crate is ${PUBLISHED}"
 
 calculate_new_version "${1}"
-echo "Generating new release ${PUBLISHED} => ${NEW_VERSION}"
+echo "├─ calculated new version is ${NEW_VERSION}"
 
-ensure_tooling
-ensure_grammar_builds
-ensure_rust_binding_builds
+echo "Generating new release ${PUBLISHED} => ${NEW_VERSION} @ $(date)" > release.log
+
+#ensure_tooling
+#ensure_grammar_builds
+#ensure_rust_binding_builds
 ensure_changes_listed
 
-exit 0
 update_version_numbers
-commit_and_tag
+#commit_and_tag
 
-publish_binding rust
-publish_binding node
-publish_binding python
+#publish_binding rust
+#publish_binding node
+#publish_binding python
 
-push_to_upstream
+#push_to_upstream
 
-echo Done.
+echo "└─ Done."

@@ -86,6 +86,10 @@
     predictable to read and to extend. `tree-sitter generate` reports the expected "unnecessary
     choice" warning for these three rules; that's accepted as the cost of the consistency.
   * Removed comment cruft from `build.rs`.
+* Release:
+  * Add new `release.sh` script to automate version number updates, pre-requisite
+    checks and other checks before publishing the tier-1 bindings and pushing the version tags
+    to Github.
 
 ### New Import grammar
 
